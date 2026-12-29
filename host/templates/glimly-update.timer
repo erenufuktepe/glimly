@@ -1,0 +1,10 @@
+# managed by glimly setup.sh: rewritten on every run.
+[Unit]
+Description=Glimly nightly update at 03:00, while the screen is off
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+Unit=glimly-update.service
+
+[Install]
+WantedBy=timers.target

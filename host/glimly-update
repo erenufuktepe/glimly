@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Nightly updater, run by the glimly-update timer. See host/lib/update.sh.
+set -euo pipefail
+
+# shellcheck source-path=SCRIPTDIR source=lib/update.sh
+source "$(dirname "$(readlink -f "$0")")/lib/update.sh"
+
+glimly_update

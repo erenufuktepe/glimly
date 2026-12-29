@@ -1,0 +1,56 @@
+name: Verify
+
+# The checks every change and every published image must pass. Called by ci, release and edge.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        # The public-data check reads every commit.
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Format
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Script tests
+        run: npm run test:scripts
+
+      - name: Shellcheck
+        # The runner ships shellcheck: hand it to the npm wrapper so it skips its download from GitHub.
+        # The npm package stays as the fallback for machines without one.
+        run: |
+          if command -v shellcheck >/dev/null; then
+            cp "$(command -v shellcheck)" node_modules/shellcheck/bin/shellcheck
+            shellcheck --version | sed -n 2p
+          fi
+          npm run shellcheck

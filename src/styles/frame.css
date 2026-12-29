@@ -1,0 +1,942 @@
+/* Designed at 2560×1440: 1rem = 16px there. Sizes scale with the screen and fit either edge,
+   so a non-16:9 window still shows everything. */
+:root {
+  --serif: 'Fraunces Variable', Georgia, serif;
+  --sans: 'Inter Variable', system-ui, sans-serif;
+
+  --ink: #f3ede4;
+  --ink-soft: #e6dccd;
+  --ink-muted: #b9ad9f;
+  --amber: #e0a45c;
+  --rose: #eaa3a3;
+  --night: #14110f;
+
+  --glass-bg: rgba(18, 22, 30, 0.58);
+  /* Dims what shows through the glass, so a white sky or snow behind it still leaves the text readable. */
+  --glass-filter: blur(24px) brightness(0.7) saturate(1.15);
+  --glass-line: rgba(255, 255, 255, 0.14);
+  --glass-ink: #f5f7fa;
+  --glass-soft: #dfe4ec;
+  --glass-muted: #ccd3de;
+  --teal: #9ce6d8;
+  --teal-bg: rgba(111, 211, 193, 0.16);
+  --sun: #ffcf7a;
+  --sun-bg: rgba(255, 207, 122, 0.14);
+  --ice: #b9d6ff;
+  --ice-bg: rgba(140, 180, 255, 0.16);
+  --dot: #7fb2ff;
+  --birthday: #ff9db0;
+  --holiday: #ffcf7a;
+
+  --dim-bg: #0b0a09;
+  --dim-ink: #8f8477;
+  --dim-clock: #a39684;
+  --dim-accent: #a8875c;
+  --dim-line: #2a2622;
+}
+
+html {
+  font-size: min(calc(100vw / 160), calc(100vh / 90));
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  cursor: none;
+}
+
+body {
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+ul,
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+h2,
+p {
+  margin: 0;
+}
+
+.screen {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--night);
+}
+
+.screen.off {
+  background: #000;
+}
+
+.crashed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  font-size: 2.5rem;
+  color: var(--ink-muted);
+}
+
+.crashed pre {
+  font-size: 1.25rem;
+  opacity: 0.7;
+}
+
+.label {
+  font-family: var(--sans);
+  font-size: 1.625rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.label--accent {
+  color: var(--amber);
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+.stale-note {
+  font-size: 1.375rem;
+  color: var(--glass-muted);
+  opacity: 0.85;
+}
+
+/* Small, in the corner: the photo stays clear. */
+.config-note {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  max-width: 45rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--glass-bg);
+  color: var(--sun);
+  font-size: 1.25rem;
+  /* Up to three lines: the note names the problem, so it must not be cut short. */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---------- Clock ---------- */
+
+.clock__time {
+  font-family: var(--serif);
+  font-weight: 200;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.clock__meridiem {
+  font-weight: 300;
+  margin-left: 0.25em;
+  font-size: 0.27em;
+  letter-spacing: 0;
+  opacity: 0.8;
+}
+
+.clock__date {
+  font-family: var(--serif);
+  font-weight: 300;
+}
+
+/* ---------- Slideshow ---------- */
+
+.slideshow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 70% 30%, rgba(255, 196, 140, 0.35), transparent 70%),
+    linear-gradient(180deg, #2c2433 0%, #4b3b44 45%, #241e22 75%, #14110f 100%);
+}
+
+/* The light outside: a wash over the photos, never a recolour. Changes slowly. */
+.sun-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: transparent;
+  transition: background-color 20min linear;
+}
+
+.sun-tint--dawn {
+  background-color: rgba(255, 176, 160, 0.1);
+}
+
+.sun-tint--golden {
+  background-color: rgba(255, 168, 72, 0.14);
+}
+
+.sun-tint--dusk {
+  background-color: rgba(214, 112, 64, 0.16);
+}
+
+.sun-tint--night {
+  background-color: rgba(36, 20, 6, 0.28);
+}
+
+.slideshow__layer {
+  position: absolute;
+  inset: 0;
+}
+
+.slideshow__layer--enter {
+  animation: fade-in 2.5s ease-in-out both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+.slide img {
+  display: block;
+}
+
+.slide__cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.slide__fill {
+  position: absolute;
+  inset: -5%;
+  width: 110%;
+  height: 110%;
+  object-fit: cover;
+  filter: blur(48px) brightness(0.6);
+}
+
+.slide__contain {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.slideshow--blurred .slide {
+  inset: -4%;
+  filter: blur(14px) brightness(0.75);
+}
+
+/* ---------- Glass (morning) ---------- */
+
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-line);
+  border-radius: 2.5rem;
+  padding: 3.5rem 4rem;
+  color: var(--glass-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.glass .label {
+  color: var(--glass-muted);
+  letter-spacing: 0.14em;
+  font-weight: 700;
+}
+
+.glass .muted {
+  color: var(--glass-muted);
+  font-size: 2rem;
+}
+
+.morning__grid {
+  position: relative;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 3rem;
+}
+
+/* Each column stacks its own cards, so the clock card is only as tall as the clock. */
+.morning__col {
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+  min-height: 0;
+}
+
+.morning__col > :last-child {
+  flex: 1 1 0;
+}
+
+.morning__clock {
+  gap: 0.5rem;
+}
+
+.morning__clock .clock__time {
+  font-size: 11rem;
+}
+
+.morning__clock .clock__date {
+  font-size: 3.25rem;
+  color: var(--glass-soft);
+  margin-top: 0.5rem;
+}
+
+.morning__weather {
+  gap: 2.5rem;
+}
+
+.morning__now {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.morning__now-icon {
+  width: 7.5rem;
+  height: 7.5rem;
+  color: var(--sun);
+  flex-shrink: 0;
+}
+
+.morning__temp {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: 9.375rem;
+  line-height: 1;
+}
+
+.morning__now-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  font-size: 2.125rem;
+  color: var(--glass-soft);
+}
+
+.morning__now-detail span {
+  color: var(--glass-muted);
+}
+
+.morning__now-detail > *,
+.morning__sun > * {
+  white-space: nowrap;
+}
+
+.morning__sun {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.375rem;
+  font-size: 1.875rem;
+  color: var(--glass-muted);
+}
+
+/* ---------- Weather advice ---------- */
+
+.advice {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.advice__item {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.375rem 2rem;
+  border-radius: 1.5rem;
+  font-size: 2.125rem;
+  font-weight: 600;
+}
+
+.advice__item .weather-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+}
+
+.advice__item--wet {
+  background: var(--teal-bg);
+  color: var(--teal);
+}
+
+.advice__item--cold {
+  background: var(--ice-bg);
+  color: var(--ice);
+}
+
+.advice__item--warm {
+  background: var(--sun-bg);
+  color: var(--sun);
+}
+
+.morning__days {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.morning__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 0;
+  border-radius: 1.5rem;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.morning__day-name {
+  font-size: 1.75rem;
+  color: var(--glass-muted);
+}
+
+.morning__day .weather-icon {
+  width: 3rem;
+  height: 3rem;
+}
+
+.morning__day .weather-icon--clear {
+  color: var(--sun);
+}
+
+.morning__day .weather-icon--rain,
+.morning__day .weather-icon--drizzle,
+.morning__day .weather-icon--storm {
+  color: var(--teal);
+}
+
+.high-low {
+  font-variant-numeric: tabular-nums;
+}
+
+.high-low__low {
+  font-weight: 400;
+  color: var(--glass-muted);
+}
+
+.rule {
+  height: 1px;
+  background: var(--glass-line);
+}
+
+.today-label {
+  display: flex;
+  justify-content: space-between;
+}
+
+.today-label__more {
+  color: var(--glass-soft);
+}
+
+/* The Today card below its label: TodayCard measures it and shows only whole rows, from the fixed heights here
+   (todayPlan.ts SIZES). */
+.today-card {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.today-card > * {
+  flex-shrink: 0;
+}
+
+.today-card .rule {
+  height: 0.125rem;
+}
+
+.events {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.events__item {
+  height: 4.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+.events__item--located {
+  height: 7rem;
+}
+
+.events__dot {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: var(--dot);
+  flex-shrink: 0;
+}
+
+.events__time {
+  width: 12.5rem;
+  flex-shrink: 0;
+  font-size: 2.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.events__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.events__title {
+  font-size: 3.5rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.events__where {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.875rem;
+  color: var(--glass-muted);
+}
+
+.events__empty {
+  height: 3rem;
+  line-height: 3rem;
+  font-size: 2.5rem;
+  color: var(--glass-muted);
+}
+
+.week {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.week__item {
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  font-size: 2.25rem;
+}
+
+.week__day {
+  width: 12.5rem;
+  flex-shrink: 0;
+  font-weight: 600;
+  color: var(--glass-muted);
+}
+
+.week__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.week__detail {
+  color: var(--glass-muted);
+}
+
+.week__item--birthday .events__dot {
+  background: var(--birthday);
+}
+
+.week__item--birthday .week__text {
+  color: #ffc2ce;
+  font-weight: 600;
+}
+
+.week__item--holiday .events__dot {
+  background: var(--holiday);
+}
+
+.week__item--holiday .week__text {
+  color: #ffe2b0;
+  font-weight: 600;
+}
+
+.clock__note {
+  color: var(--sun);
+}
+
+/* A story that does not fit wraps into a column outside the card, so none is cut in half. */
+.headlines {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  gap: 2rem 4rem;
+}
+
+.headlines__item {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.headlines__source {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.625rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.headlines__title {
+  font-family: var(--serif);
+  font-size: 2.625rem;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-radius: 1.25rem;
+  background: rgba(176, 52, 40, 0.88);
+  color: #fff4ef;
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.alert-banner svg {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+}
+
+.alert-banner__until {
+  font-weight: 400;
+}
+
+.alert-banner--compact {
+  font-size: 2.25rem;
+}
+
+/* ---------- Glass bar (day + evening) ---------- */
+
+.glass-dock {
+  position: absolute;
+  left: 5rem;
+  bottom: 5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+
+.glass-bar {
+  display: flex;
+  align-items: center;
+  gap: 2.75rem;
+  padding: 2rem 2.75rem;
+  border-radius: 2.25rem;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-line);
+  color: var(--glass-ink);
+}
+
+.clock--bar .clock__time {
+  font-size: 6rem;
+}
+
+.clock--bar .clock__date {
+  font-size: 2.25rem;
+  color: var(--glass-soft);
+  margin-top: 0.25rem;
+}
+
+.glass-bar__rule {
+  width: 1px;
+  align-self: stretch;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.glass-bar__weather {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.glass-bar__weather .weather-icon {
+  width: 4rem;
+  height: 4rem;
+  color: var(--sun);
+}
+
+.glass-bar__weather .weather-icon--rain,
+.glass-bar__weather .weather-icon--drizzle,
+.glass-bar__weather .weather-icon--storm {
+  color: var(--teal);
+}
+
+.glass-bar__weather .weather-icon--cloudy,
+.glass-bar__weather .weather-icon--fog,
+.glass-bar__weather .weather-icon--snow,
+.glass-bar__weather .weather-icon--night,
+.morning__now-icon.weather-icon--night {
+  color: var(--glass-soft);
+}
+
+.glass-bar__weather-text,
+.glass-bar__event-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.glass-bar__temp {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: 4.75rem;
+  line-height: 1;
+}
+
+.glass-bar__weather--stale {
+  opacity: 0.5;
+}
+
+.glass-stale {
+  margin: 0;
+  padding: 0.75rem 1.5rem;
+  border-radius: 1.25rem;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-filter);
+  color: var(--glass-soft);
+  font-size: 1.75rem;
+}
+
+.glass-bar__note {
+  font-size: 2rem;
+  color: var(--glass-soft);
+}
+
+.glass-bar__later {
+  font-size: 1.75rem;
+  color: var(--glass-muted);
+}
+
+.glass-bar__event {
+  display: flex;
+  align-items: center;
+  gap: 1.375rem;
+}
+
+.glass-bar__dot {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--dot);
+}
+
+.glass-bar__event--tonight .glass-bar__dot {
+  background: var(--amber);
+}
+
+.glass-bar__event--holiday .glass-bar__dot {
+  background: var(--holiday);
+}
+
+.glass-bar__label {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--glass-muted);
+}
+
+.glass-bar__title {
+  max-width: 48rem;
+  font-size: 3rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.glass-bar__title-line {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.glass-bar__more {
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--glass-muted);
+}
+
+.glass-bar__events {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Evening: tonight and tomorrow, one row each, in columns so the titles line up. */
+.glass-bar__events--stacked {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: baseline;
+  column-gap: 1.25rem;
+  row-gap: 1rem;
+}
+
+.glass-bar__events--stacked .glass-bar__event,
+.glass-bar__events--stacked .glass-bar__event-text {
+  display: contents;
+}
+
+.glass-bar__events--stacked .glass-bar__dot {
+  align-self: center;
+}
+
+.glass-bar__events--stacked .glass-bar__label {
+  font-size: 1.625rem;
+}
+
+.glass-bar__events--stacked .glass-bar__title {
+  max-width: 36rem;
+  font-size: 2.5rem;
+}
+
+/* ---------- Wind-down ---------- */
+
+.wind-down {
+  background: var(--dim-bg);
+  color: var(--dim-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4.5rem;
+}
+
+.clock--wind-down {
+  text-align: center;
+}
+
+.clock--wind-down .clock__time {
+  font-size: 21.25rem;
+  color: var(--dim-clock);
+}
+
+.clock--wind-down .clock__date {
+  font-size: 3.25rem;
+  margin-top: 1rem;
+}
+
+.wind-down__line {
+  display: flex;
+  gap: 6rem;
+  align-items: center;
+  font-size: 3rem;
+  border-top: 1px solid var(--dim-line);
+  padding-top: 3rem;
+}
+
+.wind-down__label {
+  color: var(--dim-accent);
+  font-size: 2rem;
+  margin-right: 1.25rem;
+}
+
+.wind-down__weather {
+  display: flex;
+  align-items: center;
+  gap: 1.125rem;
+}
+
+.wind-down__weather .weather-icon {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.wind-down__extras {
+  display: flex;
+  gap: 4rem;
+  align-items: center;
+  margin-top: -2.5rem;
+  font-size: 2.5rem;
+}
+
+.wind-down__moon {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.moon-icon {
+  width: 3rem;
+  height: 3rem;
+}
+
+.moon-icon__dark {
+  fill: var(--dim-line);
+}
+
+.moon-icon__lit {
+  fill: var(--dim-clock);
+}
+
+.wind-down__stale {
+  margin-top: -3rem;
+  font-size: 2.125rem;
+  color: var(--dim-accent);
+}
+
+.wind-down__off {
+  font-size: 2.125rem;
+  color: #857b70;
+}

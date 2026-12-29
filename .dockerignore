@@ -1,0 +1,16 @@
+# Built inside the image, per platform.
+node_modules
+dist
+dist-server
+# Not part of the image.
+.git
+.github
+.superpowers
+dev/home
+coverage
+public/data
+public/photos
+.env
+.env.*
+**/.env*
+# The owner's personal terms never reach an image.

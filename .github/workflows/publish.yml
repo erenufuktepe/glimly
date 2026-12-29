@@ -1,0 +1,91 @@
+name: Publish image
+
+# Builds the image, smoke tests it on amd64, then pushes it for arm64 and amd64. Called by release and edge.
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Value of the image's org.opencontainers.image.version label
+        required: true
+        type: string
+      tags:
+        description: Image tags, one per line
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    # The arm64 build runs under QEMU, which is slow.
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      # The smoke test writes its sample home with `npm run dev:home`.
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Image tags and labels
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/erenufuktepe/glimly
+          # Only the caller's tags: no automatic `latest`.
+          flavor: latest=false
+          tags: ${{ inputs.tags }}
+          labels: org.opencontainers.image.version=${{ inputs.version }}
+
+      - name: Build the amd64 image for the smoke test
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: glimly:test
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+
+      # A failure stops the job here, so a broken image never gets a tag.
+      - name: Smoke test
+        run: scripts/smoke.sh glimly:test
+
+      # Logged in only now, so nothing above runs with registry credentials at hand.
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/arm64,linux/amd64
+          push: true
+          provenance: false
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title type="text">Sample Weekly</title>
+  <entry>
+    <title type="html">Garden &amp;amp; orchard fair</title>
+    <link rel="self" href="https://weekly.example.com/fair.atom" />
+    <link rel="alternate" href="https://weekly.example.com/fair" />
+    <updated>2027-03-10T12:00:00Z</updated>
+    <published>2027-03-01T12:00:00Z</published>
+    <content type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml"><p>Bring <em>seeds</em> to swap.</p><p>Caf&#233; on site.</p></div></content>
+  </entry>
+  <entry>
+    <title>Bridge repainted</title>
+    <link href="https://weekly.example.com/bridge" />
+    <published>2027-03-09T18:00:00+01:00</published>
+    <summary>Now it is green.</summary>
+    <content>Not this one.</content>
+  </entry>
+</feed>

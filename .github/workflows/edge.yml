@@ -1,0 +1,40 @@
+name: Edge
+
+# Every push to main publishes the image as edge and sha-<short>.
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edge
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      short: ${{ steps.sha.outputs.short }}
+    steps:
+      - name: Short commit id
+        id: sha
+        run: echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+  verify:
+    uses: ./.github/workflows/verify.yml
+
+  publish:
+    needs: [version, verify]
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/publish.yml
+    with:
+      version: edge-${{ needs.version.outputs.short }}
+      tags: |
+        type=raw,value=edge
+        type=raw,value=sha-${{ needs.version.outputs.short }}

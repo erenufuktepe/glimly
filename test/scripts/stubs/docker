@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Stub docker for the bats tests. Appends each call to $STUB_DIR/calls and answers from files in $STUB_DIR:
+#   plan, plan.rc   what `run ... glimly-cli update-plan` prints and its exit code
+#   pull.rc         exit code of `pull`
+#   tags/<ref>      image id a tag points at (ref with / and : turned into _); `tag` writes these
+#   tag.fail        a source id that `tag` refuses to move glimly:current to
+#   labels/<id>     org.opencontainers.image.version label of an image id
+#   repo_images     ids `image ls <repo>` lists, one per line
+#   label_images    ids `image ls --filter label=...` lists
+#   refs/<id>       the RepoTags and RepoDigests of an image id, one per line
+#   used            ids a container uses (`ps --filter ancestor=<id>`)
+#   rmi.rc          exit code of `rmi`
+#   up.rc           exit code of `compose ... up`
+#   up.fail_after   `compose ... up` works this many times in a run's calls, then fails
+set -u
+printf 'docker %s\n' "$*" >>"$STUB_DIR/calls"
+
+key() { printf '%s' "${1//[\/:]/_}"; }
+rc() { if [[ -f "$STUB_DIR/$1" ]]; then cat "$STUB_DIR/$1"; else echo 0; fi; }
+# A ref resolves through tags/; anything else is taken as an image id.
+resolve() { if [[ -f "$STUB_DIR/tags/$(key "$1")" ]]; then cat "$STUB_DIR/tags/$(key "$1")"; else printf '%s' "$1"; fi; }
+
+case "$1" in
+  run)
+    cat "$STUB_DIR/plan" 2>/dev/null
+    exit "$(rc plan.rc)"
+    ;;
+  pull)
+    exit "$(rc pull.rc)"
+    ;;
+  image)
+    if [[ $2 == ls ]]; then
+      if [[ $* == *label=* ]]; then list=label_images; else list=repo_images; fi
+      cat "$STUB_DIR/$list" 2>/dev/null
+      exit 0
+    fi
+    # image inspect -f FORMAT REF
+    format=$4 ref=$5
+    if [[ $format == *Labels* ]]; then
+      cat "$STUB_DIR/labels/$(key "$(resolve "$ref")")" 2>/dev/null
+      exit 0
+    fi
+    if [[ $format == *RepoTags* ]]; then
+      cat "$STUB_DIR/refs/$(key "$ref")" 2>/dev/null
+      exit 0
+    fi
+    [[ -f "$STUB_DIR/tags/$(key "$ref")" ]] || { echo "No such image: $ref" >&2; exit 1; }
+    cat "$STUB_DIR/tags/$(key "$ref")"
+    echo
+    ;;
+  tag)
+    [[ -n $2 ]] || { echo "invalid reference" >&2; exit 1; }
+    id=$(resolve "$2")
+    # As after `docker image prune -a`: an id that no tag points at is gone.
+    if [[ $2 == sha256:* ]]; then
+      tagged=false
+      for f in "$STUB_DIR"/tags/*; do
+        if [[ $(cat "$f") == "$id" ]]; then tagged=true; fi
+      done
+      [[ $tagged == true ]] || { echo "No such image: $id" >&2; exit 1; }
+    fi
+    if [[ $3 == glimly:current && -f "$STUB_DIR/tag.fail" && $id == "$(cat "$STUB_DIR/tag.fail")" ]]; then
+      echo "No such image: $id" >&2
+      exit 1
+    fi
+    printf '%s' "$id" >"$STUB_DIR/tags/$(key "$3")"
+    ;;
+  ps)
+    # ps -aq --filter ancestor=ID
+    if grep -qxF "${4#ancestor=}" "$STUB_DIR/used" 2>/dev/null; then echo c0ffee; fi
+    ;;
+  rmi)
+    exit "$(rc rmi.rc)"
+    ;;
+  compose)
+    if [[ -f "$STUB_DIR/up.fail_after" ]] &&
+      (($(grep -c '^docker compose' "$STUB_DIR/calls") > $(cat "$STUB_DIR/up.fail_after"))); then
+      exit 1
+    fi
+    exit "$(rc up.rc)"
+    ;;
+  *)
+    echo "stub docker: unexpected $*" >&2
+    exit 64
+    ;;
+esac

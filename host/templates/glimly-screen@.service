@@ -1,0 +1,7 @@
+# managed by glimly setup.sh: rewritten on every run.
+[Unit]
+Description=Glimly screen %i
+
+[Service]
+Type=oneshot
+ExecStart=@BIN_DIR@/glimly-screen %i

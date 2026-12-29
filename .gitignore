@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-server/
+.env
+coverage/
+public/data/
+public/photos/
+
+# Impeccable design tool state (local only)
+.impeccable/

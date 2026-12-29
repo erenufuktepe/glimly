@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Stub curl for the bats tests. Appends each call to $STUB_DIR/calls and answers from files in $STUB_DIR:
+#   health     HTTP status of /api/health, printed for -w (default 200)
+#   rendered   body of /api/rendered (default {"at":null,"mode":null})
+set -u
+printf 'curl %s\n' "$*" >>"$STUB_DIR/calls"
+url=${*: -1}
+case "$url" in
+  */api/health)
+    if [[ -f "$STUB_DIR/health" ]]; then cat "$STUB_DIR/health"; else printf 200; fi
+    ;;
+  */api/rendered)
+    if [[ -f "$STUB_DIR/rendered" ]]; then cat "$STUB_DIR/rendered"; else printf '{"at":null,"mode":null}'; fi
+    ;;
+  *)
+    echo "stub curl: unexpected $*" >&2
+    exit 64
+    ;;
+esac

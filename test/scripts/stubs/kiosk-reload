@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Stub kiosk reload hook for the bats tests. Appends each call to $STUB_DIR/calls; exits with $STUB_DIR/reload.rc.
+set -u
+printf 'kiosk-reload\n' >>"$STUB_DIR/calls"
+if [[ -f "$STUB_DIR/reload.rc" ]]; then exit "$(cat "$STUB_DIR/reload.rc")"; fi

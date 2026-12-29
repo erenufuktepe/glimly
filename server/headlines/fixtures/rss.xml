@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Example Gazette</title>
+    <link>https://gazette.example.com/</link>
+    <item>
+      <title>Library adds a &amp;#8220;quiet&amp;#8221; room</title>
+      <link>https://gazette.example.com/library</link>
+      <description><![CDATA[<p>The new room opens <strong>Monday</strong>.</p>
+        <p>Entry&nbsp;is free &amp; open to all.</p>]]></description>
+      <pubDate>Wed, 10 Mar 2027 08:30:00 -0600</pubDate>
+      <enclosure url="https://gazette.example.com/library.mp3" type="audio/mpeg" length="1" />
+      <media:content url="https://gazette.example.com/library.jpg" width="640" />
+    </item>
+    <item>
+      <title>Undated item</title>
+      <pubDate>soon</pubDate>
+    </item>
+    <item>
+      <title>2027</title>
+      <description>&lt;p&gt;Escaped &lt;em&gt;markup&lt;/em&gt;&lt;/p&gt;</description>
+      <pubDate>Tue, 09 Mar 2027 12:00:00 GMT</pubDate>
+      <enclosure url="https://gazette.example.com/year.png" type="image/png" length="1" />
+    </item>
+  </channel>
+</rss>

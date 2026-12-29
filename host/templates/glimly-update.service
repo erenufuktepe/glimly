@@ -1,0 +1,8 @@
+# managed by glimly setup.sh: rewritten on every run.
+[Unit]
+Description=Glimly nightly update (pulls the configured release, rolls back a bad one)
+
+[Service]
+Type=oneshot
+Environment=GLIMLY_DIR=@GLIMLY_DIR@
+ExecStart=@APP_DIR@/host/glimly-update

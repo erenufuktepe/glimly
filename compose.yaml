@@ -1,0 +1,18 @@
+# The device stack. Runs from the repo checkout at ~/glimly/app with its .env (see .env.example).
+#   docker compose up -d
+# Folders live under GLIMLY_DIR (default ~/glimly; compose expands the ~). Photos arrive over the Samba share.
+# `glimly:current` is a local tag: the updater pulls a release and retags it, so compose never pulls.
+name: glimly
+
+services:
+  glimly:
+    image: glimly:current
+    pull_policy: never
+    # Binds the device's own 127.0.0.1:8080: the kiosk reaches it, the LAN does not.
+    network_mode: host
+    user: "${GLIMLY_UID:?set GLIMLY_UID in .env}:${GLIMLY_GID:?set GLIMLY_GID in .env}"
+    restart: unless-stopped
+    volumes:
+      - ${GLIMLY_DIR:-~/glimly}/config:/data/config
+      - ${GLIMLY_DIR:-~/glimly}/photos:/data/photos
+      - ${GLIMLY_DIR:-~/glimly}/cache:/data/cache

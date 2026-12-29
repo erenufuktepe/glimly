@@ -1,0 +1,65 @@
+# Glimly settings. setup.sh wrote this example once and never overwrites it: edit it freely.
+# Most changes show on the screen within a minute. After changing schedule, display, share or
+# location.timezone, re-run ./setup.sh so the Pi's timers, screen and shares follow.
+
+# Where the frame hangs: weather, sunrise and sunset come from here.
+location:
+  latitude: 41.88 # degrees north (negative = south)
+  longitude: -87.63 # degrees east (negative = west)
+  timezone: America/Chicago # IANA name; setup.sh sets the Pi's clock to it
+  country: US # 2-letter code; US turns on National Weather Service alerts
+
+# fahrenheit or celsius.
+units: fahrenheit
+
+# Calendars to show, each with a colour. url is the calendar's private iCal (.ics) link.
+# birthdays: true shows its events as birthdays; ages: true adds the age when the event has a birth year.
+# To add yours, remove the # in front of each line of an example and change it.
+calendars:
+#  - name: Family
+#    url: "https://calendar.example.com/private-feed.ics"
+#    color: "#e07a5f"
+#  - name: Birthdays
+#    url: "https://calendar.example.com/birthdays.ics"
+#    color: "#f2cc8f"
+#    birthdays: true
+#    ages: true
+
+# Public holidays: countries are 2-letter codes; region narrows to one state or province (optional).
+holidays:
+  countries: [US]
+#  region: US-IL
+
+# News headlines from RSS or Atom feeds (optional). count: how many to show, 1 to 10.
+#headlines:
+#  feeds:
+#    - "https://news.example.com/rss.xml"
+#  count: 5
+
+# When each screen starts (24-hour times). off turns the display off until the next start.
+# Leave out a screen you do not want. weekend overrides any of these on Saturday and Sunday.
+schedule:
+  morning: '06:30'
+  day: '09:00'
+  evening: '17:00'
+  windDown: '21:30'
+  off: '23:00'
+  weekend:
+    morning: '08:00'
+
+# auto: the nightly update (03:00) installs new releases and rolls back a bad one. manual: never.
+updates: auto
+# stable follows releases; or pin one, such as 1.2.0.
+version: stable
+
+# The display and its resolution. auto finds the monitor on either HDMI port each time the screen turns on;
+# name an output (see `wlr-randr` on the Pi) only if two monitors are connected.
+display:
+  output: auto
+  mode: 2560x1440
+
+# The network share for photos. guest: true lets anyone on your network open it without a password.
+# configShare: true adds a second share with this file, for the first (glimly) login only.
+share:
+  guest: false
+  configShare: false

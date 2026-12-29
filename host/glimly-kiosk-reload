@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Restarts the kiosk browser so the page loads fresh from the server. Kills only the Chromium that glimly-kiosk
+# started (matched by its profile folder); glimly-kiosk's loop starts it again on a clean profile.
+# No kiosk running (a headless box, CI): nothing to do, exit 0.
+set -euo pipefail
+
+# The same path as in the launcher (host/lib/kiosk.sh).
+PROFILE="$HOME/.cache/glimly-kiosk"
+
+command -v pkill >/dev/null 2>&1 || exit 0
+# pkill exits 1 when nothing matched.
+pkill -f -- "--user-data-dir=$PROFILE( |$)" || true
