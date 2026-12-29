@@ -67,7 +67,7 @@ A home holds `config/glimly.yaml`, `photos/` and `cache/` (`server/paths.ts`).
   install overnight. Push one release tag at a time.
 - Push to `main` → `edge.yml` → `:edge` and `:sha-<7>`.
 
-The image is private until the repository goes public (`docs/install.md` covers the device's login).
+The repository and the image are public.
 
 ## Data flow
 

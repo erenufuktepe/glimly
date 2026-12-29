@@ -48,6 +48,3 @@ it is for CI or a coding agent. Once something has been public, assume it has be
 - [ ] Still on the Pi, check that anonymous pulls work: `docker pull ghcr.io/erenufuktepe/glimly:stable`.
 - [ ] The next morning, check `update.log`: the nightly update ran and has no `pull of … failed` line.
 - [ ] From a computer that is not signed in to GitHub, open the repository and follow the README's clone step.
-- [ ] Remove the "while private" text, which no longer applies: the paragraph in [README.md](../README.md), and in
-      [install.md](install.md) the clone note and the **While the image is private** section, with the links to it.
-      `setup.sh`'s help and pull error mention it too.

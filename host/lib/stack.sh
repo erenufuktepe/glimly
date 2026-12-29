@@ -48,8 +48,7 @@ pull_release() {
   local version=$1
   [[ $version =~ ^[A-Za-z0-9._-]+$ ]] || die "unexpected version '$version'"
   if ! "$DOCKER" pull -q "$GLIMLY_IMAGE:$version" >/dev/null; then
-    die "could not pull $GLIMLY_IMAGE:$version. While the image is private, log in once by hand:
-    docker login ghcr.io     (user: your GitHub name, password: a token with read:packages)
+    die "could not pull $GLIMLY_IMAGE:$version. Check the network and the version in glimly.yaml,
 then re-run ./setup.sh"
   fi
   "$DOCKER" tag "$GLIMLY_IMAGE:$version" glimly:current

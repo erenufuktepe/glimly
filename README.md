@@ -37,10 +37,6 @@ The full guide, with what setup changes on your Pi, is [docs/install.md](docs/in
    ```
 5. **Make it yours:** edit `~/glimly/config/glimly.yaml` and copy some photos over (below).
 
-While the project is private, a refused clone needs git credentials that can read the repository
-([Get the code](docs/install.md#2-get-the-code)), and a refused image pull needs a registry login
-([While the image is private](docs/install.md#while-the-image-is-private)).
-
 `./setup.sh --help` lists the options. If your Pi already starts another kiosk, setup leaves it alone and warns;
 `./setup.sh --replace-kiosk` replaces it.
 
