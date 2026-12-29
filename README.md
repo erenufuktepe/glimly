@@ -71,9 +71,9 @@ calendars:
 
 - **iCloud:** in the Calendar app on an iPhone or iPad, open the list of calendars, tap the info button next to the
   calendar, turn on **Public Calendar**, then use **Share Link** to copy it.
-- **Google:** on a computer, open Google Calendar → Settings, pick the calendar under **Settings for my
-  calendars**, and under **Integrate calendar** copy **Secret address in iCal format**. A work or school account may
-  not offer it.
+- **Google:** on a computer, open Google Calendar → Settings, click the calendar under **Settings for my
+  calendars**, then **Integrate calendar**, and copy the link under **Secret address in iCal format**. With a work
+  or school account, your administrator may not allow it.
 
 ### Birthdays
 
