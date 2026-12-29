@@ -24,8 +24,8 @@ it is for CI or a coding agent. Once something has been public, assume it has be
 
 ## 3. Finish the repository
 
-- [ ] Pin every `actions/*` and `docker/*` step in `.github/workflows` to a full commit SHA, with the version in a
-      comment (`uses: actions/checkout@<sha> # v5`).
+- [ ] Every `actions/*` and `docker/*` step in `.github/workflows` stays pinned to a full commit SHA, with the
+      version in a comment (`uses: actions/checkout@<sha> # v5`). Dependabot proposes the updates.
 - [ ] Follow the README's iCloud and Google calendar-link steps in the current apps, and correct any that moved.
 - [ ] Copy one HEIC photo from an iPhone to the `photos` share. It appears on the screen, and the container log
       names no error for it.
