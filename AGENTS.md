@@ -67,7 +67,8 @@ A home holds `config/glimly.yaml`, `photos/` and `cache/` (`server/paths.ts`).
   install overnight. Push one release tag at a time.
 - Push to `main` → `edge.yml` → `:edge` and `:sha-<7>`.
 
-The repository and the image are public.
+The repository and the image are public. Workflow steps are pinned to full commit SHAs with the version in a
+comment (`uses: actions/checkout@<sha> # v7.0.1`); Dependabot proposes updates weekly. Keep new steps pinned too.
 
 ## Data flow
 
@@ -101,7 +102,6 @@ settings' units.
 - `scripts/readme.test.ts`: the `./setup.sh` commands in `README.md` and `docs/install.md` must match its usage
   text, and the root documents' local links must exist.
 - `shared/config-template.test.ts`: the starter `glimly.yaml` loads, also with its commented examples switched on.
-- `docs/going-public.md`: the owner's checklist for going public. It is done by hand, not by an agent.
 
 ## Frontend conventions
 
