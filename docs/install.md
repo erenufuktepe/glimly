@@ -21,8 +21,6 @@ git clone https://github.com/erenufuktepe/glimly.git ~/glimly/app
 cd ~/glimly/app
 ```
 
-While the repository is private, git needs credentials that can read it.
-
 ## 3. Run setup
 
 ```bash
@@ -32,21 +30,8 @@ While the repository is private, git needs credentials that can read it.
 Run it as yourself, not with `sudo`; it asks for your password when it needs it. It asks you to choose a password
 for the network share, so run it from an interactive terminal.
 
-### While the image is private
-
-On a new card the first run installs Docker and then stops because it cannot pull the image. This is expected:
-
-1. Log out and back in (or reboot), so your user is in the `docker` group.
-2. Create a GitHub token that can only read packages (`read:packages`).
-3. Log in once, and paste the token when asked for a password:
-   ```bash
-   docker login ghcr.io -u <your GitHub name>
-   ```
-4. Run `./setup.sh` again.
-
-The nightly update uses the same login. Docker keeps the token in `~/.docker/config.json`, readable by anyone who
-can read your files, so give it nothing but read access. No Glimly script reads or stores it. When the token
-expires, updates stop (the log says the pull failed) until you log in again.
+On a new card the first run installs Docker. If it then stops at the image pull, log out and back in (or
+reboot), so your user is in the `docker` group, and run `./setup.sh` again.
 
 ### What setup does
 

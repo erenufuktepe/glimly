@@ -40,8 +40,6 @@ Options:
 Environment:
   GLIMLY_DIR     base folder (default ~/glimly): config/, photos/, cache/ and the checkout in app/
   GLIMLY_IMAGE   image to pull (default ghcr.io/erenufuktepe/glimly)
-
-Private images need a one-time `docker login ghcr.io` by hand; setup.sh never handles tokens.
 EOF
 }
 
